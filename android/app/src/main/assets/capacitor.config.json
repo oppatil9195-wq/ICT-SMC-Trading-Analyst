@@ -1,0 +1,8 @@
+{
+	"appId": "com.smcjournal.app",
+	"appName": "SMC Journal",
+	"webDir": "dist",
+	"android": {
+		"allowMixedContent": false
+	}
+}

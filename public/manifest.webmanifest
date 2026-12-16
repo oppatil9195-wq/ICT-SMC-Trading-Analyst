@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "SMC Journal — Forex & ICT Trading Platform",
+  "short_name": "SMC Journal",
+  "description": "Complete Smart Money Concepts (SMC) & ICT trading journal with prop firm risk tracking, MT5 calculators, analytics, and psychology review.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0A0F12",
+  "background_color": "#0A0F12",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

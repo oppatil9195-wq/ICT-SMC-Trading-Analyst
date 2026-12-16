@@ -1,0 +1,8 @@
+{
+  "name": "SMC Journal",
+  "description": "Smart Money Concepts & ICT Forex Trading Journal with Prop Firm drawdown tracking, risk calculators, multi-screenshot review, and psychology analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

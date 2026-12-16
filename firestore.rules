@@ -1,0 +1,332 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'email', 'accountBalance', 'defaultRiskPct',
+          'maxDailyRiskPct', 'warningThresholdPct', 'customPairs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'email', 'accountBalance', 'defaultRiskPct',
+          'maxDailyRiskPct', 'warningThresholdPct', 'customPairs', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidString(data.displayName, 0, 100)
+        && isValidString(data.email, 0, 200)
+        && data.accountBalance is number
+        && data.defaultRiskPct is number
+        && data.maxDailyRiskPct is number
+        && data.warningThresholdPct is number
+        && isValidStringList(data.customPairs, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPropAccount(data, userId, accountId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'firmName', 'accountSize', 'accountType', 'challengePhase',
+          'startingBalance', 'currentBalance', 'highWaterMark', 'profitTargetPct',
+          'maxDailyDrawdownPct', 'maxOverallDrawdownPct', 'drawdownMode',
+          'minTradingDays', 'consistencyRulePct', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'firmName', 'accountSize', 'accountType', 'challengePhase',
+          'startingBalance', 'currentBalance', 'highWaterMark', 'profitTargetPct',
+          'maxDailyDrawdownPct', 'maxOverallDrawdownPct', 'drawdownMode',
+          'minTradingDays', 'consistencyRulePct', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == accountId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidString(data.firmName, 1, 100)
+        && data.accountSize is number && data.accountSize >= 0
+        && data.accountType in ['Challenge', 'Verification', 'Funded', 'Personal', 'Demo']
+        && isValidString(data.challengePhase, 0, 60)
+        && data.startingBalance is number && data.startingBalance >= 0
+        && data.currentBalance is number
+        && data.highWaterMark is number
+        && data.profitTargetPct is number
+        && data.maxDailyDrawdownPct is number
+        && data.maxOverallDrawdownPct is number
+        && data.drawdownMode in ['Static', 'Trailing']
+        && data.minTradingDays is number
+        && data.consistencyRulePct is number
+        && data.status in ['Active', 'Passed', 'Breached', 'Paused']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSmcAnalysis(smc) {
+      return smc is map
+        && smc.keys().hasAll([
+          'weeklyBias', 'dailyBias', 'h4Bias', 'marketStructure', 'structureEvents',
+          'pdArrayZone', 'pdhPdl', 'pwhPwl', 'liquidityPools', 'htfPoi',
+          'ltfConfirmation', 'entryTimeframe', 'entryModels', 'liquidityTaken',
+          'displacementConfirmed', 'msAlignment', 'dxyDirection', 'us10yDirection',
+          'newsEvent', 'setupQuality'
+        ])
+        && smc.keys().hasOnly([
+          'weeklyBias', 'dailyBias', 'h4Bias', 'marketStructure', 'structureEvents',
+          'pdArrayZone', 'pdhPdl', 'pwhPwl', 'liquidityPools', 'htfPoi',
+          'ltfConfirmation', 'entryTimeframe', 'entryModels', 'liquidityTaken',
+          'displacementConfirmed', 'msAlignment', 'dxyDirection', 'us10yDirection',
+          'newsEvent', 'setupQuality'
+        ])
+        && isValidString(smc.weeklyBias, 0, 30)
+        && isValidString(smc.dailyBias, 0, 30)
+        && isValidString(smc.h4Bias, 0, 30)
+        && isValidString(smc.marketStructure, 0, 30)
+        && isValidStringList(smc.structureEvents, 15)
+        && isValidString(smc.pdArrayZone, 0, 30)
+        && isValidString(smc.pdhPdl, 0, 40)
+        && isValidString(smc.pwhPwl, 0, 40)
+        && isValidString(smc.liquidityPools, 0, 300)
+        && isValidString(smc.htfPoi, 0, 200)
+        && isValidString(smc.ltfConfirmation, 0, 200)
+        && isValidString(smc.entryTimeframe, 0, 20)
+        && isValidStringList(smc.entryModels, 25)
+        && isValidString(smc.liquidityTaken, 0, 120)
+        && smc.displacementConfirmed is bool
+        && isValidString(smc.msAlignment, 0, 30)
+        && isValidString(smc.dxyDirection, 0, 30)
+        && isValidString(smc.us10yDirection, 0, 30)
+        && isValidString(smc.newsEvent, 0, 160)
+        && smc.setupQuality in ['A+', 'A', 'B', 'C'];
+    }
+
+    function isValidPsychology(psy) {
+      return psy is map
+        && psy.keys().hasAll([
+          'emotionBefore', 'emotionDuring', 'emotionAfter', 'mistakes',
+          'disciplineScore', 'executionGrade', 'followedRules', 'reviewStatus',
+          'notes', 'lessonsLearned'
+        ])
+        && psy.keys().hasOnly([
+          'emotionBefore', 'emotionDuring', 'emotionAfter', 'mistakes',
+          'disciplineScore', 'executionGrade', 'followedRules', 'reviewStatus',
+          'notes', 'lessonsLearned'
+        ])
+        && isValidString(psy.emotionBefore, 0, 40)
+        && isValidString(psy.emotionDuring, 0, 40)
+        && isValidString(psy.emotionAfter, 0, 40)
+        && isValidStringList(psy.mistakes, 20)
+        && psy.disciplineScore is number && psy.disciplineScore >= 1 && psy.disciplineScore <= 10
+        && psy.executionGrade in ['A+', 'A', 'B', 'C', 'D', 'F']
+        && psy.followedRules is bool
+        && psy.reviewStatus in [
+          'Perfect execution', 'Valid setup but poor execution',
+          'Invalid setup', 'Missed trade', 'No trade'
+        ]
+        && isValidString(psy.notes, 0, 4000)
+        && isValidString(psy.lessonsLearned, 0, 4000);
+    }
+
+    function isValidTrade(data, userId, tradeId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'propAccountId', 'date', 'session', 'pair', 'direction',
+          'entryPrice', 'stopLoss', 'takeProfit', 'exitPrice', 'lotSize',
+          'riskPct', 'riskAmount', 'accountBalanceBefore', 'accountBalanceAfter',
+          'plannedRR', 'actualRR', 'rMultiple', 'pnlDollar', 'pnlPct', 'result',
+          'entryTime', 'exitTime', 'durationMinutes', 'smcAnalysis', 'psychology',
+          'screenshotIds', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'propAccountId', 'date', 'session', 'pair', 'direction',
+          'entryPrice', 'stopLoss', 'takeProfit', 'exitPrice', 'lotSize',
+          'riskPct', 'riskAmount', 'accountBalanceBefore', 'accountBalanceAfter',
+          'plannedRR', 'actualRR', 'rMultiple', 'pnlDollar', 'pnlPct', 'result',
+          'entryTime', 'exitTime', 'durationMinutes', 'smcAnalysis', 'psychology',
+          'screenshotIds', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == tradeId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && (data.propAccountId == '' || isValidId(data.propAccountId))
+        && isValidString(data.date, 4, 20)
+        && data.session in ['Asian', 'London', 'New York']
+        && isValidString(data.pair, 1, 24)
+        && data.direction in ['Buy', 'Sell']
+        && data.entryPrice is number
+        && data.stopLoss is number
+        && data.takeProfit is number
+        && data.exitPrice is number
+        && data.lotSize is number
+        && data.riskPct is number
+        && data.riskAmount is number
+        && data.accountBalanceBefore is number
+        && data.accountBalanceAfter is number
+        && data.plannedRR is number
+        && data.actualRR is number
+        && data.rMultiple is number
+        && data.pnlDollar is number
+        && data.pnlPct is number
+        && data.result in ['Win', 'Loss', 'Breakeven', 'CTC']
+        && isValidString(data.entryTime, 0, 10)
+        && isValidString(data.exitTime, 0, 10)
+        && data.durationMinutes is number
+        && isValidSmcAnalysis(data.smcAnalysis)
+        && isValidPsychology(data.psychology)
+        && isValidStringList(data.screenshotIds, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScreenshot(data, userId, screenshotId) {
+      return data.keys().hasAll(['id', 'userId', 'tradeId', 'category', 'caption', 'dataUrl', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'tradeId', 'category', 'caption', 'dataUrl', 'createdAt'])
+        && isValidId(data.id)
+        && data.id == screenshotId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.tradeId)
+        && data.category in [
+          'Before entry', 'Entry confirmation', 'Stop Loss and Take Profit',
+          'After trade closure', 'Higher Timeframe analysis'
+        ]
+        && isValidString(data.caption, 0, 200)
+        && isValidString(data.dataUrl, 1, 450000)
+        && data.createdAt is timestamp;
+    }
+
+    // --- COLLECTION RULES ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'accountBalance', 'defaultRiskPct',
+          'maxDailyRiskPct', 'warningThresholdPct', 'customPairs', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /propAccounts/{accountId} {
+        allow get: if isValidId(userId) && isValidId(accountId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(accountId)
+          && isOwner(userId)
+          && isValidPropAccount(incoming(), userId, accountId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(accountId)
+          && isOwner(userId)
+          && isValidPropAccount(incoming(), userId, accountId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'firmName', 'accountSize', 'accountType', 'challengePhase',
+            'startingBalance', 'currentBalance', 'highWaterMark', 'profitTargetPct',
+            'maxDailyDrawdownPct', 'maxOverallDrawdownPct', 'drawdownMode',
+            'minTradingDays', 'consistencyRulePct', 'status', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(accountId) && isOwner(userId);
+      }
+
+      match /trades/{tradeId} {
+        allow get: if isValidId(userId) && isValidId(tradeId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(tradeId)
+          && isOwner(userId)
+          && isValidTrade(incoming(), userId, tradeId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(tradeId)
+          && isOwner(userId)
+          && isValidTrade(incoming(), userId, tradeId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'propAccountId', 'date', 'session', 'pair', 'direction',
+            'entryPrice', 'stopLoss', 'takeProfit', 'exitPrice', 'lotSize',
+            'riskPct', 'riskAmount', 'accountBalanceBefore', 'accountBalanceAfter',
+            'plannedRR', 'actualRR', 'rMultiple', 'pnlDollar', 'pnlPct', 'result',
+            'entryTime', 'exitTime', 'durationMinutes', 'smcAnalysis', 'psychology',
+            'screenshotIds', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(tradeId) && isOwner(userId);
+      }
+
+      match /tradeScreenshots/{screenshotId} {
+        allow get: if isValidId(userId) && isValidId(screenshotId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(screenshotId)
+          && isOwner(userId)
+          && isValidScreenshot(incoming(), userId, screenshotId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(screenshotId)
+          && isOwner(userId)
+          && isValidScreenshot(incoming(), userId, screenshotId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().tradeId == existing().tradeId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['category', 'caption', 'dataUrl']);
+        allow delete: if isValidId(userId) && isValidId(screenshotId) && isOwner(userId);
+      }
+    }
+  }
+}

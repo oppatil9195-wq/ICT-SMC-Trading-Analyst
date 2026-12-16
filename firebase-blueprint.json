@@ -1,0 +1,335 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile & Settings",
+      "description": "Stores trader preferences, base account settings, risk thresholds, and custom trading pairs.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "accountBalance": {
+          "type": "number"
+        },
+        "defaultRiskPct": {
+          "type": "number"
+        },
+        "maxDailyRiskPct": {
+          "type": "number"
+        },
+        "warningThresholdPct": {
+          "type": "number"
+        },
+        "customPairs": {
+          "type": "array",
+          "description": "Custom instruments added by trader (max 40)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "accountBalance",
+        "defaultRiskPct",
+        "maxDailyRiskPct",
+        "warningThresholdPct",
+        "customPairs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PropAccount": {
+      "title": "Prop Firm Account",
+      "description": "Tracks funded or evaluation prop firm account parameters, drawdown mode, and live equity status.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "firmName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "accountSize": {
+          "type": "number"
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["Challenge", "Verification", "Funded", "Personal", "Demo"],
+          "maxLength": 40
+        },
+        "challengePhase": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "startingBalance": {
+          "type": "number"
+        },
+        "currentBalance": {
+          "type": "number"
+        },
+        "highWaterMark": {
+          "type": "number"
+        },
+        "profitTargetPct": {
+          "type": "number"
+        },
+        "maxDailyDrawdownPct": {
+          "type": "number"
+        },
+        "maxOverallDrawdownPct": {
+          "type": "number"
+        },
+        "drawdownMode": {
+          "type": "string",
+          "enum": ["Static", "Trailing"],
+          "maxLength": 20
+        },
+        "minTradingDays": {
+          "type": "number"
+        },
+        "consistencyRulePct": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Passed", "Breached", "Paused"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "firmName",
+        "accountSize",
+        "accountType",
+        "startingBalance",
+        "currentBalance",
+        "highWaterMark",
+        "profitTargetPct",
+        "maxDailyDrawdownPct",
+        "maxOverallDrawdownPct",
+        "drawdownMode",
+        "minTradingDays",
+        "consistencyRulePct",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Trade": {
+      "title": "SMC/ICT Trade Record",
+      "description": "Complete trade execution record including financial metrics, SMC/ICT analysis, and psychology/review notes.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propAccountId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "session": {
+          "type": "string",
+          "enum": ["Asian", "London", "New York"],
+          "maxLength": 20
+        },
+        "pair": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["Buy", "Sell"],
+          "maxLength": 10
+        },
+        "entryPrice": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "exitPrice": { "type": "number" },
+        "lotSize": { "type": "number" },
+        "riskPct": { "type": "number" },
+        "riskAmount": { "type": "number" },
+        "accountBalanceBefore": { "type": "number" },
+        "accountBalanceAfter": { "type": "number" },
+        "plannedRR": { "type": "number" },
+        "actualRR": { "type": "number" },
+        "rMultiple": { "type": "number" },
+        "pnlDollar": { "type": "number" },
+        "pnlPct": { "type": "number" },
+        "result": {
+          "type": "string",
+          "enum": ["Win", "Loss", "Breakeven", "CTC"],
+          "maxLength": 20
+        },
+        "entryTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "exitTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "durationMinutes": { "type": "number" },
+        "smcAnalysis": { "type": "object" },
+        "psychology": { "type": "object" },
+        "screenshotIds": { "type": "array" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "propAccountId",
+        "date",
+        "session",
+        "pair",
+        "direction",
+        "entryPrice",
+        "stopLoss",
+        "takeProfit",
+        "exitPrice",
+        "lotSize",
+        "riskPct",
+        "riskAmount",
+        "accountBalanceBefore",
+        "accountBalanceAfter",
+        "plannedRR",
+        "actualRR",
+        "rMultiple",
+        "pnlDollar",
+        "pnlPct",
+        "result",
+        "entryTime",
+        "exitTime",
+        "durationMinutes",
+        "smcAnalysis",
+        "psychology",
+        "screenshotIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TradeScreenshot": {
+      "title": "Trade Chart Screenshot",
+      "description": "Compressed chart screenshot categorized by entry/analysis stage.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tradeId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Before entry",
+            "Entry confirmation",
+            "Stop Loss and Take Profit",
+            "After trade closure",
+            "Higher Timeframe analysis"
+          ],
+          "maxLength": 50
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "dataUrl": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "tradeId",
+        "category",
+        "caption",
+        "dataUrl",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Trader private profile, preferences, and risk defaults."
+    },
+    "/users/{userId}/propAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/PropAccount" },
+      "description": "Prop firm accounts owned by the trader."
+    },
+    "/users/{userId}/trades/{tradeId}": {
+      "schema": { "$ref": "#/entities/Trade" },
+      "description": "SMC/ICT trade entries owned by the trader."
+    },
+    "/users/{userId}/tradeScreenshots/{screenshotId}": {
+      "schema": { "$ref": "#/entities/TradeScreenshot" },
+      "description": "Categorized compressed screenshots linked to trader trades."
+    }
+  }
+}

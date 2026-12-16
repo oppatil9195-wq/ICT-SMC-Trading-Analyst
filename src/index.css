@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --t-font-display: 'Playfair Display', Georgia, serif;
+    --t-font-body: 'Source Serif 4', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --t-bg: #F3ECE1;
+    --t-bg-solid: #F3ECE1;
+    --t-sidebar: #ECE3D5;
+    --t-card: #FBF8F2;
+    --t-card-alt: #F5EFE5;
+    --t-input: #FFFDF9;
+    --t-hover: #EEE5D8;
+    --t-border: #D8CCBA;
+    --t-border-subtle: #E6DDD0;
+    --t-text: #231D16;
+    --t-text-muted: #695E52;
+    --t-accent: #8C4A27;
+    --t-accent-hover: #733B1E;
+    --t-accent-text: #8C4A27;
+    --t-accent-on-accent: #FFFDF9;
+    --t-accent-soft: rgba(140, 74, 39, 0.12);
+    --t-profit: #15803D;
+    --t-profit-bg: rgba(21, 128, 61, 0.10);
+    --t-profit-border: rgba(21, 128, 61, 0.35);
+    --t-loss: #B91C1C;
+    --t-loss-bg: rgba(185, 28, 28, 0.10);
+    --t-loss-border: rgba(185, 28, 28, 0.35);
+    --t-warn: #B45309;
+    --t-warn-bg: rgba(180, 83, 9, 0.10);
+    --t-warn-border: rgba(180, 83, 9, 0.35);
+  }
+
+  html {
+    font-family: var(--t-font-body);
+    background-color: var(--t-bg-solid);
+    color: var(--t-text);
+  }
+
+  body {
+    background-color: var(--t-bg-solid);
+    color: var(--t-text);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--t-font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  select option {
+    background-color: var(--t-bg-solid);
+    color: var(--t-text);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Semantic Theme Surface & Typography Helpers */
+.t-sidebar {
+  background-color: var(--t-sidebar);
+  border-color: var(--t-border);
+}
+
+.t-card {
+  background-color: var(--t-card);
+  border-color: var(--t-border);
+}
+
+.t-card-alt {
+  background-color: var(--t-card-alt);
+  border-color: var(--t-border);
+}
+
+.t-input {
+  background-color: var(--t-input);
+  border-color: var(--t-border);
+  color: var(--t-text);
+}
+
+.t-input:focus {
+  outline: none;
+  border-color: var(--t-accent);
+}
+
+.t-hover-row:hover {
+  background-color: var(--t-hover);
+}
+
+.t-border {
+  border-color: var(--t-border);
+}
+
+.t-border-subtle {
+  border-color: var(--t-border-subtle);
+}
+
+.t-divide > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--t-border-subtle);
+}
+
+.t-text {
+  color: var(--t-text);
+}
+
+.t-text-muted {
+  color: var(--t-text-muted);
+}
+
+.t-accent-btn {
+  background-color: var(--t-accent);
+  color: var(--t-accent-on-accent);
+}
+
+.t-accent-btn:hover {
+  background-color: var(--t-accent-hover);
+}
+
+.t-accent-text {
+  color: var(--t-accent-text);
+}
+
+.t-accent-chip {
+  background-color: var(--t-accent-soft);
+  border-color: var(--t-accent);
+  color: var(--t-accent-text);
+}
+
+.t-profit {
+  color: var(--t-profit);
+}
+
+.t-profit-box {
+  background-color: var(--t-profit-bg);
+  border-color: var(--t-profit-border);
+  color: var(--t-profit);
+}
+
+.t-loss {
+  color: var(--t-loss);
+}
+
+.t-loss-box {
+  background-color: var(--t-loss-bg);
+  border-color: var(--t-loss-border);
+  color: var(--t-loss);
+}
+
+.t-warn {
+  color: var(--t-warn);
+}
+
+.t-warn-box {
+  background-color: var(--t-warn-bg);
+  border-color: var(--t-warn-border);
+  color: var(--t-warn);
+}
+
+/* Custom sleek scrollbars synced to theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--t-bg-solid);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--t-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--t-text-muted);
+}
